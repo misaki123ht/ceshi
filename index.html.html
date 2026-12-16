@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>百化分速算刷题训练营 · CP记忆法专项</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans SC', sans-serif;
+      background-color: #f4f6fb;
+      color: #1e293b;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 标准上下结构分数排版 */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      vertical-align: middle;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+    .frac .num {
+      padding: 0 0.35em 0.12em;
+      border-bottom: 2.5px solid currentColor;
+      font-weight: 700;
+    }
+    .frac .den {
+      padding: 0.15em 0.35em 0;
+      font-weight: 700;
+    }
+
+    /* 大号题干分数 */
+    .frac-lg .num {
+      border-bottom-width: 3.5px;
+      padding-bottom: 0.14em;
+    }
+    .frac-lg .den {
+      padding-top: 0.16em;
+    }
+
+    /* 表格内小号分数 */
+    .frac-sm .num {
+      border-bottom-width: 1.8px;
+      padding: 0 0.25em 0.08em;
+    }
+    .frac-sm .den {
+      padding: 0.1em 0.25em 0;
+    }
+
+    /* 卡片与动画 */
+    .card-shadow {
+      box-shadow: 0 10px 30px -5px rgba(30, 41, 59, 0.06), 0 4px 12px -2px rgba(30, 41, 59, 0.03);
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.96); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-shake {
+      animation: shake 0.35s ease-in-out;
+    }
+
+    /* 自定义滚动条 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 顶部导航与数据统计栏 -->
+  <header class="bg-white border-b border-slate-200/80 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- 品牌标识 -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-500 text-white flex items-center justify-center font-black text-lg shadow-sm">
+          %
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold text-slate-800 tracking-tight leading-tight">
+            百化分速算刷题
+          </h1>
+          <p class="text-xs text-slate-400 font-medium hidden sm:block">行测资料分析 · 30组核心CP记忆法</p>
+        </div>
+      </div>
+
+      <!-- 实时数据指标胶囊 -->
+      <div class="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm">
+        <div class="bg-slate-50 border border-slate-200/80 px-2.5 py-1.5 rounded-xl flex items-center gap-1.5" title="当前答题均速">
+          <span class="text-slate-400">均速</span>
+          <span id="stat-speed" class="font-bold text-slate-700 tabular-nums">0.0s</span>
+        </div>
+        <div class="bg-slate-50 border border-slate-200/80 px-2.5 py-1.5 rounded-xl flex items-center gap-1.5" title="总正确率">
+          <span class="text-slate-400">正确率</span>
+          <span id="stat-acc" class="font-bold text-emerald-600 tabular-nums">--%</span>
+        </div>
+        <div class="bg-amber-50 border border-amber-200/80 px-2.5 py-1.5 rounded-xl flex items-center gap-1.5" title="当前连对数">
+          <span class="text-amber-600">🔥 连对</span>
+          <span id="stat-streak" class="font-extrabold text-amber-700 tabular-nums">0</span>
+        </div>
+        <button onclick="openCheatSheet()" class="bg-indigo-50 hover:bg-indigo-100 active:scale-95 text-indigo-700 border border-indigo-200/80 font-semibold px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+          </svg>
+          <span>速查表</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 30组掌握进度条 -->
+    <div class="max-w-5xl mx-auto px-4 pb-2.5">
+      <div class="flex items-center justify-between text-xs mb-1">
+        <span class="text-slate-500 font-medium">30组全表掌握进度</span>
+        <div class="flex items-center gap-3">
+          <span class="font-bold text-indigo-600 tabular-nums"><span id="mastered-count">0</span> / 30 组已掌握</span>
+          <button onclick="resetProgress()" class="text-slate-400 hover:text-rose-500 transition underline cursor-pointer">重置进度</button>
+        </div>
+      </div>
+      <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+        <div id="mastered-bar" class="h-full bg-gradient-to-r from-indigo-500 via-blue-500 to-emerald-500 transition-all duration-500 rounded-full" style="width: 0%"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主工作区 -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-5 sm:py-7 flex flex-col gap-5">
+
+    <!-- 模式切换选项卡 -->
+    <div class="bg-white p-1.5 rounded-2xl border border-slate-200/80 card-shadow grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+      <button id="mode-mixed" onclick="setMode('mixed')" class="mode-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-indigo-600 text-white shadow-sm">
+        🎲 混合随机
+      </button>
+      <button id="mode-p2f" onclick="setMode('p2f')" class="mode-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer text-slate-600 hover:bg-slate-100">
+        % → 分数
+      </button>
+      <button id="mode-f2p" onclick="setMode('f2p')" class="mode-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer text-slate-600 hover:bg-slate-100">
+        分数 → %
+      </button>
+      <button id="mode-wrong" onclick="setMode('wrong')" class="mode-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer text-slate-600 hover:bg-slate-100 flex items-center justify-center gap-1.5">
+        <span>🎯 错题强化</span>
+        <span id="wrong-badge" class="bg-rose-100 text-rose-600 text-xs px-1.5 py-0.5 rounded-full font-extrabold">0</span>
+      </button>
+    </div>
+
+    <!-- 提示Toast消息栏（替代alert） -->
+    <div id="toast-banner" class="hidden bg-slate-800 text-white text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-lg flex items-center justify-between animate-pop">
+      <span id="toast-text">提示信息</span>
+      <button onclick="hideToast()" class="text-slate-400 hover:text-white ml-3 font-bold">✕</button>
+    </div>
+
+    <!-- 刷题核心卡片 -->
+    <section id="quiz-card" class="bg-white rounded-3xl border border-slate-200/80 card-shadow p-5 sm:p-8 flex flex-col justify-between relative overflow-hidden">
+      <!-- 顶部题号与单题实时计时 -->
+      <div class="flex items-center justify-between text-xs sm:text-sm text-slate-400 mb-4">
+        <div class="flex items-center gap-2">
+          <span id="q-type-tag" class="bg-indigo-50 text-indigo-600 font-bold px-2.5 py-1 rounded-lg">百分数 → 分数</span>
+          <span id="q-col-tag" class="bg-slate-100 text-slate-500 font-medium px-2 py-1 rounded-lg hidden sm:inline-block">第 1 列</span>
+        </div>
+        <div class="flex items-center gap-2 font-mono text-slate-500 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-100">
+          <span>⏱</span>
+          <span id="current-timer" class="font-bold tabular-nums">0.0s</span>
+        </div>
+      </div>
+
+      <!-- 题干展示区 -->
+      <div class="my-4 sm:my-7 flex flex-col items-center justify-center min-h-[115px]">
+        <p class="text-xs sm:text-sm text-slate-400 font-medium mb-2" id="q-instruction">请选择对应的百化分数值</p>
+        <div id="q-prompt" class="text-5xl sm:text-6xl font-black text-slate-800 tracking-tight select-none animate-pop">
+          5.3%
+        </div>
+      </div>
+
+      <!-- 四选一选项网格 -->
+      <div id="options-grid" class="grid grid-cols-2 gap-3 sm:gap-4 mt-2">
+        <!-- 动态生成 4 个选项按钮 -->
+      </div>
+
+      <!-- 底部辅助功能与 CP 记忆法解析区 -->
+      <div class="mt-6 pt-5 border-t border-slate-100 flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <button id="btn-hint" onclick="toggleHint()" class="text-xs sm:text-sm font-semibold text-amber-600 bg-amber-50 hover:bg-amber-100 border border-amber-200/80 px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 cursor-pointer">
+            <span>💡 显示 CP 记忆提示</span>
+          </button>
+
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-slate-400 hidden md:inline">快捷键: <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded text-slate-600 font-mono">1-4</kbd> 作答 · <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded text-slate-600 font-mono">Space</kbd> 下一题</span>
+            <button id="btn-next" onclick="nextQuestion()" class="hidden bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-xs sm:text-sm font-bold px-5 py-2 rounded-xl shadow-sm transition cursor-pointer">
+              下一题 →
+            </button>
+          </div>
+        </div>
+
+        <!-- CP 记忆法解析卡片 -->
+        <div id="cp-explanation" class="hidden bg-gradient-to-r from-indigo-50/90 to-blue-50/90 border border-indigo-200/80 rounded-2xl p-4 text-sm text-slate-700 animate-pop">
+          <div class="flex items-start gap-2.5">
+            <span class="text-lg leading-none mt-0.5">🧠</span>
+            <div class="flex-1">
+              <div class="font-bold text-indigo-900 mb-1 flex items-center gap-2">
+                <span id="cp-title">CP 记忆法解析</span>
+                <span id="cp-badge" class="text-xs bg-indigo-600 text-white px-2 py-0.5 rounded-full font-semibold">互换CP</span>
+              </div>
+              <p id="cp-desc" class="text-slate-600 text-xs sm:text-sm leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 常见互相转化CP速记条 -->
+    <div class="bg-white rounded-2xl border border-slate-200/80 p-4 card-shadow flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+      <div class="flex items-center gap-2 font-bold text-slate-700">
+        <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+        <span>常见互相转化 CP：</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 font-bold text-indigo-700">
+        <span class="bg-indigo-50 border border-indigo-100 px-2.5 py-1 rounded-lg">(24, 42)</span>
+        <span class="bg-indigo-50 border border-indigo-100 px-2.5 py-1 rounded-lg">(27, 37)</span>
+        <span class="bg-indigo-50 border border-indigo-100 px-2.5 py-1 rounded-lg">(9.5, 10.5)</span>
+        <span class="bg-amber-50 border border-amber-100 text-amber-700 px-2.5 py-1 rounded-lg">首尾互换：5.3↔19 / 5.6↔18 / 5.9↔17 / 6.7↔15</span>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- 速查记忆表弹窗 Modal -->
+  <div id="cheatsheet-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-white rounded-3xl max-w-5xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 animate-pop overflow-hidden">
+      <!-- 弹窗头部 -->
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
+        <div>
+          <h2 class="text-lg sm:text-xl font-black text-slate-800 flex items-center gap-2">
+            <span>📊 百化分速查记忆表</span>
+            <span class="text-xs font-semibold bg-indigo-100 text-indigo-700 px-2.5 py-0.5 rounded-full">共30组</span>
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">绿色边框代表已掌握，点击任意CP标签可高亮对应数字组</p>
+        </div>
+        <button onclick="closeCheatSheet()" class="w-9 h-9 rounded-xl bg-slate-200/70 hover:bg-slate-300 text-slate-700 font-bold flex items-center justify-center transition cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <!-- CP高亮过滤器 -->
+      <div class="px-5 py-2.5 bg-indigo-50/60 border-b border-indigo-100 flex flex-wrap items-center gap-2 text-xs">
+        <span class="font-bold text-indigo-900">CP 快捷高亮：</span>
+        <button onclick="highlightCPGroup('all')" class="cp-filter-btn px-2.5 py-1 rounded-lg font-semibold bg-indigo-600 text-white cursor-pointer" data-group="all">全部显示</button>
+        <button onclick="highlightCPGroup('swap')" class="cp-filter-btn px-2.5 py-1 rounded-lg font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-indigo-50 cursor-pointer" data-group="swap">互换CP (24/42, 27/37, 9.5/10.5)</button>
+        <button onclick="highlightCPGroup('mirror')" class="cp-filter-btn px-2.5 py-1 rounded-lg font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-indigo-50 cursor-pointer" data-group="mirror">首尾数字CP (5.3↔19 等)</button>
+        <button onclick="highlightCPGroup('unmastered')" class="cp-filter-btn px-2.5 py-1 rounded-lg font-semibold bg-white text-rose-600 border border-rose-200 hover:bg-rose-50 cursor-pointer" data-group="unmastered">仅看未掌握</button>
+      </div>
+
+      <!-- 5列×6行表格容器 -->
+      <div class="p-4 sm:p-6 overflow-y-auto flex-1">
+        <div id="cheatsheet-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <!-- 动态渲染5列数据 -->
+        </div>
+
+        <!-- 底部记忆口诀总结 -->
+        <div class="mt-5 p-4 rounded-2xl bg-amber-50/80 border border-amber-200/80 text-xs sm:text-sm text-amber-900 space-y-1.5">
+          <div class="font-extrabold flex items-center gap-1.5">
+            <span>💡 常见互相转化口诀：</span>
+          </div>
+          <p>• <strong>三大互换CP组：</strong><span class="font-bold text-indigo-700">(24, 42)</span> → 24%=1/4.2, 42%=1/2.4；<span class="font-bold text-indigo-700">(27, 37)</span> → 27%=1/3.7, 37%=1/2.7；<span class="font-bold text-indigo-700">(9.5, 10.5)</span> → 9.5%=1/10.5, 10.5%=1/9.5。</p>
+          <p>• <strong>整数分母反向CP：</strong>记住 1/19=5.3% 就能推出 19%=1/5.3；同理 5.6↔18、5.9↔17、6.25↔16、6.7↔15、7.1↔14、7.7↔13、8.3↔12 全部成对出现！</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * 核心 30 组百化分数据（严格按图片 5 列 × 6 行排列）
+     * id: 1 ~ 30
+     * col: 1 ~ 5 (所在列)
+     * p: 百分数数值（不含%）
+     * d: 分母数值（分子固定为 1）
+     * cpType: 'swap' (互相转化CP) | 'mirror' (数字互换CP) | 'base' (基础核心)
+     * cpPairId: 关联的 CP 组编号，用于生成高迷惑干扰项和记忆解析
+     * hint: CP 记忆法详细解析
+     */
+    const DATA = [
+      // 第一列：1/19 ~ 1/14
+      { id: 1, col: 1, p: '5.3', d: '19', cpType: 'mirror', cpGroup: '5.3-19', hint: '【数字互换CP】5.3 与 19 是一对CP！记住 1/19 = 5.3%，反过来 19% = 1/5.3（第4列）。' },
+      { id: 2, col: 1, p: '5.6', d: '18', cpType: 'mirror', cpGroup: '5.6-18', hint: '【数字互换CP】5.6 与 18 是一对CP！1/18 = 5.6%，反过来 18% = 1/5.6（第4列）。' },
+      { id: 3, col: 1, p: '5.9', d: '17', cpType: 'mirror', cpGroup: '5.9-17', hint: '【数字互换CP】5.9 与 17 是一对CP！1/17 = 5.9%，反过来 17% = 1/5.9（第4列）。' },
+      { id: 4, col: 1, p: '6.25', d: '16', cpType: 'mirror', cpGroup: '6.25-16', hint: '【数字互换CP】6.25 与 16 是一对CP！1/16 = 6.25%，反过来 16% = 1/6.25（第4列）。' },
+      { id: 5, col: 1, p: '6.7', d: '15', cpType: 'mirror', cpGroup: '6.7-15', hint: '【数字互换CP】6.7 与 15 是一对CP！1/15 = 6.7%，反过来 15% = 1/6.7（第3列）。' },
+      { id: 6, col: 1, p: '7.1', d: '14', cpType: 'mirror', cpGroup: '7.1-14', hint: '【数字互换CP】7.1 与 14 是一对CP！1/14 = 7.1%，反过来 14% = 1/7.1（第3列）。' },
+
+      // 第二列：1/13 ~ 1/9
+      { id: 7, col: 2, p: '7.7', d: '13', cpType: 'mirror', cpGroup: '7.7-13', hint: '【数字互换CP】7.7 与 13 是一对CP！1/13 = 7.7%，反过来 13% = 1/7.7（第3列）。' },
+      { id: 8, col: 2, p: '8.3', d: '12', cpType: 'mirror', cpGroup: '8.3-12', hint: '【数字互换CP】8.3 与 12 是一对CP！1/12 = 8.3%，反过来 12% = 1/8.3（第3列）。' },
+      { id: 9, col: 2, p: '9.1', d: '11', cpType: 'base', cpGroup: '9.1-11', hint: '【9与11互换】1/11 = 9.1%，1/9 = 11.1%，9 和 11 互为倒数搭档！' },
+      { id: 10, col: 2, p: '9.5', d: '10.5', cpType: 'swap', cpGroup: '9.5-10.5', hint: '【常见互相转化CP】(9.5, 10.5) 互换！9.5% = 1/10.5，反之 10.5% = 1/9.5。' },
+      { id: 11, col: 2, p: '10.5', d: '9.5', cpType: 'swap', cpGroup: '9.5-10.5', hint: '【常见互相转化CP】(9.5, 10.5) 互换！10.5% = 1/9.5，反之 9.5% = 1/10.5。' },
+      { id: 12, col: 2, p: '11.1', d: '9', cpType: 'base', cpGroup: '9.1-11', hint: '【9与11互换】1/9 = 11.1%（循环小数 11.11%），与 1/11 = 9.1% 对应记忆。' },
+
+      // 第三列：1/8.3 ~ 1/6.7
+      { id: 13, col: 3, p: '12', d: '8.3', cpType: 'mirror', cpGroup: '8.3-12', hint: '【数字互换CP】12 与 8.3 是一对CP！由 1/12 = 8.3% 推出 12% = 1/8.3。' },
+      { id: 14, col: 3, p: '12.5', d: '8', cpType: 'base', cpGroup: '12.5-8', hint: '【核心基准数】1/8 = 12.5%（八分之一是资料分析最基础的必背锚点）。' },
+      { id: 15, col: 3, p: '13', d: '7.7', cpType: 'mirror', cpGroup: '7.7-13', hint: '【数字互换CP】13 与 7.7 是一对CP！由 1/13 = 7.7% 推出 13% = 1/7.7。' },
+      { id: 16, col: 3, p: '14', d: '7.1', cpType: 'mirror', cpGroup: '7.1-14', hint: '【数字互换CP】14 与 7.1 是一对CP！由 1/14 = 7.1% 推出 14% = 1/7.1。' },
+      { id: 17, col: 3, p: '14.3', d: '7', cpType: 'base', cpGroup: '14.3-7', hint: '【核心基准数】1/7 ≈ 14.2857% ≈ 14.3%（142857循环节首位）。' },
+      { id: 18, col: 3, p: '15', d: '6.7', cpType: 'mirror', cpGroup: '6.7-15', hint: '【数字互换CP】15 与 6.7 是一对CP！由 1/15 = 6.7% 推出 15% = 1/6.7。' },
+
+      // 第四列：1/6.25 ~ 1/4.5
+      { id: 19, col: 4, p: '16', d: '6.25', cpType: 'mirror', cpGroup: '6.25-16', hint: '【数字互换CP】16 与 6.25 是一对CP！由 1/16 = 6.25% 推出 16% = 1/6.25。' },
+      { id: 20, col: 4, p: '16.7', d: '6', cpType: 'base', cpGroup: '16.7-6', hint: '【核心基准数】1/6 ≈ 16.67% ≈ 16.7%（注意区分 1/6=16.7% 与 1/7=14.3%）。' },
+      { id: 21, col: 4, p: '17', d: '5.9', cpType: 'mirror', cpGroup: '5.9-17', hint: '【数字互换CP】17 与 5.9 是一对CP！由 1/17 = 5.9% 推出 17% = 1/5.9。' },
+      { id: 22, col: 4, p: '18', d: '5.6', cpType: 'mirror', cpGroup: '5.6-18', hint: '【数字互换CP】18 与 5.6 是一对CP！由 1/18 = 5.6% 推出 18% = 1/5.6。' },
+      { id: 23, col: 4, p: '19', d: '5.3', cpType: 'mirror', cpGroup: '5.3-19', hint: '【数字互换CP】19 与 5.3 是一对CP！由 1/19 = 5.3% 推出 19% = 1/5.3。' },
+      { id: 24, col: 4, p: '22.2', d: '4.5', cpType: 'base', cpGroup: '22.2-4.5', hint: '【倍数推导】因为 1/9 = 11.1%，所以 2/9 = 22.2% = 1/4.5。' },
+
+      // 第五列：1/4.2 ~ 1/1.5
+      { id: 25, col: 5, p: '24', d: '4.2', cpType: 'swap', cpGroup: '24-42', hint: '【常见互相转化CP】(24, 42) 互换！24% = 1/4.2，把 42 加个小数点就是分母 4.2。' },
+      { id: 26, col: 5, p: '27', d: '3.7', cpType: 'swap', cpGroup: '27-37', hint: '【常见互相转化CP】(27, 37) 互换！27% = 1/3.7，27 和 37 是一对黄金CP。' },
+      { id: 27, col: 5, p: '28.6', d: '3.5', cpType: 'base', cpGroup: '28.6-3.5', hint: '【倍数推导】因为 1/7 = 14.3%，所以 2/7 = 28.6% = 1/3.5。' },
+      { id: 28, col: 5, p: '37', d: '2.7', cpType: 'swap', cpGroup: '27-37', hint: '【常见互相转化CP】(27, 37) 互换！37% = 1/2.7，把 27 加个小数点就是分母 2.7。' },
+      { id: 29, col: 5, p: '42', d: '2.4', cpType: 'swap', cpGroup: '24-42', hint: '【常见互相转化CP】(24, 42) 互换！42% = 1/2.4，把 24 加个小数点就是分母 2.4。' },
+      { id: 30, col: 5, p: '67', d: '1.5', cpType: 'base', cpGroup: '67-1.5', hint: '【三分之二】2/3 ≈ 66.7% ≈ 67% = 1/1.5。' }
+    ];
+
+    // 本地存储 Key
+    const STORAGE_KEY = 'bhf_trainer_state_v1';
+
+    // 全局应用状态
+    let state = {
+      mode: 'mixed', // 'mixed' | 'p2f' | 'f2p' | 'wrong'
+      masteredIds: [], // 已至少答对一次的题目 ID 列表
+      wrongIds: [], // 当前错题本中的题目 ID 列表
+      totalAnswered: 0,
+      totalCorrect: 0,
+      streak: 0,
+      totalTimeMs: 0
+    };
+
+    // 当前题目运行时状态
+    let currentQ = null; // { item, direction: 'p2f' | 'f2p', options: [], correctIndex: number }
+    let isAnswered = false;
+    let qStartTime = 0;
+    let timerInterval = null;
+    let autoNextTimeout = null;
+
+    // 初始化加载
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) {
+        console.warn('读取本地进度失败:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('保存本地进度失败:', e);
+      }
+    }
+
+    // 格式化分数 HTML
+    function renderFractionHTML(den, sizeClass = '') {
+      return `
+        <span class="frac ${sizeClass}">
+          <span class="num">1</span>
+          <span class="den">${den}</span>
+        </span>
+      `;
+    }
+
+    // Toast 消息提示（替代 alert）
+    function showToast(msg) {
+      const banner = document.getElementById('toast-banner');
+      document.getElementById('toast-text').textContent = msg;
+      banner.classList.remove('hidden');
+      clearTimeout(banner._timer);
+      banner._timer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 3200);
+    }
+
+    function hideToast() {
+      document.getElementById('toast-banner').classList.add('hidden');
+    }
+
+    // 更新顶部统计 UI
+    function updateStatsUI() {
+      const avgSec = state.totalAnswered > 0 ? (state.totalTimeMs / 1000 / state.totalAnswered).toFixed(1) : '0.0';
+      const acc = state.totalAnswered > 0 ? Math.round((state.totalCorrect / state.totalAnswered) * 100) + '%' : '--%';
+
+      document.getElementById('stat-speed').textContent = avgSec + 's';
+      document.getElementById('stat-acc').textContent = acc;
+      document.getElementById('stat-streak').textContent = state.streak;
+
+      const mCount = state.masteredIds.length;
+      document.getElementById('mastered-count').textContent = mCount;
+      document.getElementById('mastered-bar').style.width = `${Math.round((mCount / DATA.length) * 100)}%`;
+
+      document.getElementById('wrong-badge').textContent = state.wrongIds.length;
+    }
+
+    // 切换练习模式
+    function setMode(newMode) {
+      if (newMode === 'wrong' && state.wrongIds.length === 0) {
+        showToast('🎉 太棒了！当前错题本为空，快去其他模式挑战吧！');
+        return;
+      }
+      state.mode = newMode;
+      saveState();
+
+      // 更新按钮高亮样式
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
+        btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+      });
+      const activeBtn = document.getElementById(`mode-${newMode}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+        activeBtn.classList.add('bg-indigo-600', 'text-white', 'shadow-sm');
+      }
+
+      nextQuestion();
+    }
+
+    // 智能生成高迷惑性干扰项（相邻项 + 同CP组项 + 相近数值项）
+    function generateDistractors(targetItem) {
+      const candidates = DATA.filter(item => item.id !== targetItem.id);
+      const selected = new Set();
+
+      // 1. 优先加入同 CP 组的另一半（极具迷惑性，考验是否记反）
+      const cpPartner = candidates.find(item => item.cpGroup === targetItem.cpGroup);
+      if (cpPartner) {
+        selected.add(cpPartner);
+      }
+
+      // 2. 加入表格中紧邻的上下行数据（相邻分母，如 1/17 与 1/18）
+      const neighbors = candidates.filter(item => Math.abs(item.id - targetItem.id) <= 2);
+      neighbors.sort(() => Math.random() - 0.5);
+      for (const n of neighbors) {
+        if (selected.size < 3) selected.add(n);
+      }
+
+      // 3. 若不足3个，按百分数数值最接近的补充
+      if (selected.size < 3) {
+        const sortedByDiff = [...candidates].sort(
+          (a, b) => Math.abs(parseFloat(a.p) - parseFloat(targetItem.p)) - Math.abs(parseFloat(b.p) - parseFloat(targetItem.p))
+        );
+        for (const item of sortedByDiff) {
+          if (selected.size < 3) selected.add(item);
+        }
+      }
+
+      return Array.from(selected).slice(0, 3);
+    }
+
+    // 生成下一题
+    function nextQuestion() {
+      clearTimeout(autoNextTimeout);
+      clearInterval(timerInterval);
+      isAnswered = false;
+
+      // 隐藏解析与下一题按钮
+      document.getElementById('cp-explanation').classList.add('hidden');
+      document.getElementById('btn-next').classList.add('hidden');
+
+      // 确定题库池
+      let pool = DATA;
+      if (state.mode === 'wrong') {
+        if (state.wrongIds.length === 0) {
+          showToast('🎉 错题本已全部清空！已自动切回混合随机模式。');
+          setMode('mixed');
+          return;
+        }
+        pool = DATA.filter(item => state.wrongIds.includes(item.id));
+      } else {
+        // 优先从未掌握或非上一题中抽取，避免连续重复
+        const nonRepeat = DATA.filter(item => !currentQ || item.id !== currentQ.item.id);
+        pool = nonRepeat.length > 0 ? nonRepeat : DATA;
+      }
+
+      const item = pool[Math.floor(Math.random() * pool.length)];
+
+      // 确定出题方向
+      let direction = state.mode;
+      if (direction === 'mixed' || direction === 'wrong') {
+        direction = Math.random() < 0.5 ? 'p2f' : 'f2p';
+      }
+
+      // 构造4个选项并打乱
+      const distractors = generateDistractors(item);
+      const allOptions = [item, ...distractors].sort(() => Math.random() - 0.5);
+      const correctIndex = allOptions.findIndex(opt => opt.id === item.id);
+
+      currentQ = { item, direction, options: allOptions, correctIndex };
+
+      // 渲染题目界面
+      renderQuestion();
+
+      // 启动单题计时器
+      qStartTime = performance.now();
+      document.getElementById('current-timer').textContent = '0.0s';
+      timerInterval = setInterval(() => {
+        const elapsed = ((performance.now() - qStartTime) / 1000).toFixed(1);
+        document.getElementById('current-timer').textContent = elapsed + 's';
+      }, 100);
+    }
+
+    // 渲染题目及选项 DOM
+    function renderQuestion() {
+      const { item, direction, options } = currentQ;
+      const typeTag = document.getElementById('q-type-tag');
+      const colTag = document.getElementById('q-col-tag');
+      const instruction = document.getElementById('q-instruction');
+      const promptEl = document.getElementById('q-prompt');
+
+      colTag.textContent = `第 ${item.col} 列`;
+
+      // 重新触发动画
+      promptEl.classList.remove('animate-pop');
+      void promptEl.offsetWidth;
+      promptEl.classList.add('animate-pop');
+
+      if (direction === 'p2f') {
+        typeTag.textContent = '百分数 → 分数';
+        typeTag.className = 'bg-indigo-50 text-indigo-600 font-bold px-2.5 py-1 rounded-lg';
+        instruction.textContent = '请选择该百分数对应的百化分';
+        promptEl.innerHTML = `<span class="tabular-nums">${item.p}%</span>`;
+      } else {
+        typeTag.textContent = '分数 → 百分数';
+        typeTag.className = 'bg-emerald-50 text-emerald-600 font-bold px-2.5 py-1 rounded-lg';
+        instruction.textContent = '请选择该分数对应的百分数';
+        promptEl.innerHTML = renderFractionHTML(item.d, 'frac-lg text-indigo-700');
+      }
+
+      // 渲染4个选项卡片
+      const grid = document.getElementById('options-grid');
+      const keys = ['A', 'B', 'C', 'D'];
+      grid.innerHTML = options.map((opt, idx) => {
+        const content = direction === 'p2f'
+          ? renderFractionHTML(opt.d, 'text-2xl sm:text-3xl')
+          : `<span class="text-2xl sm:text-3xl font-extrabold tabular-nums">${opt.p}%</span>`;
+
+        return `
+          <button
+            id="opt-btn-${idx}"
+            onclick="handleAnswer(${idx})"
+            class="opt-card group relative bg-slate-50/80 hover:bg-indigo-50/70 border-2 border-slate-200/90 hover:border-indigo-400 rounded-2xl p-4 sm:p-5 flex items-center justify-center min-h-[84px] sm:min-h-[96px] transition-all duration-150 active:scale-[0.98] cursor-pointer"
+          >
+            <span class="absolute top-2.5 left-3 text-xs font-extrabold text-slate-400 group-hover:text-indigo-500 bg-white border border-slate-200/80 w-6 h-6 rounded-lg flex items-center justify-center shadow-2xs">
+              ${keys[idx]}
+            </span>
+            <div class="text-slate-800 group-hover:text-indigo-900">
+              ${content}
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // 处理用户作答
+    function handleAnswer(selectedIndex) {
+      if (isAnswered) return;
+      isAnswered = true;
+      clearInterval(timerInterval);
+
+      const elapsedMs = performance.now() - qStartTime;
+      const isCorrect = selectedIndex === currentQ.correctIndex;
+      const item = currentQ.item;
+
+      // 更新统计数据
+      state.totalAnswered += 1;
+      state.totalTimeMs += elapsedMs;
+
+      if (isCorrect) {
+        state.totalCorrect += 1;
+        state.streak += 1;
+        if (!state.masteredIds.includes(item.id)) {
+          state.masteredIds.push(item.id);
+        }
+        // 如果在错题本中答对，移出错题本
+        if (state.wrongIds.includes(item.id)) {
+          state.wrongIds = state.wrongIds.filter(id => id !== item.id);
+        }
+      } else {
+        state.streak = 0;
+        if (!state.wrongIds.includes(item.id)) {
+          state.wrongIds.push(item.id);
+        }
+      }
+
+      saveState();
+      updateStatsUI();
+
+      // 选项视觉反馈
+      const correctBtn = document.getElementById(`opt-btn-${currentQ.correctIndex}`);
+      correctBtn.classList.remove('bg-slate-50/80', 'border-slate-200/90', 'hover:bg-indigo-50/70', 'hover:border-indigo-400');
+      correctBtn.classList.add('bg-emerald-50', 'border-emerald-500', 'text-emerald-800', 'ring-4', 'ring-emerald-500/15');
+
+      if (!isCorrect) {
+        const wrongBtn = document.getElementById(`opt-btn-${selectedIndex}`);
+        wrongBtn.classList.remove('bg-slate-50/80', 'border-slate-200/90', 'hover:bg-indigo-50/70', 'hover:border-indigo-400');
+        wrongBtn.classList.add('bg-rose-50', 'border-rose-500', 'text-rose-800', 'animate-shake');
+      }
+
+      // 禁用所有选项点击
+      document.querySelectorAll('.opt-card').forEach(btn => {
+        btn.classList.remove('cursor-pointer');
+        btn.classList.add('cursor-default');
+      });
+
+      // 显示 CP 解析与下一题按钮
+      showExplanation(true);
+      document.getElementById('btn-next').classList.remove('hidden');
+
+      // 如果答对，0.85 秒后自动进入下一题，实现丝滑刷题体验
+      if (isCorrect) {
+        autoNextTimeout = setTimeout(() => {
+          nextQuestion();
+        }, 850);
+      }
+    }
+
+    // 显示/切换 CP 记忆法解析
+    function toggleHint() {
+      const box = document.getElementById('cp-explanation');
+      if (box.classList.contains('hidden')) {
+        showExplanation(false);
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+
+    function showExplanation(isPostAnswer) {
+      const item = currentQ.item;
+      const box = document.getElementById('cp-explanation');
+      const titleEl = document.getElementById('cp-title');
+      const badgeEl = document.getElementById('cp-badge');
+      const descEl = document.getElementById('cp-desc');
+
+      const typeLabelMap = {
+        swap: '常见互相转化CP',
+        mirror: '首尾数字互换CP',
+        base: '核心基准锚点'
+      };
+
+      badgeEl.textContent = typeLabelMap[item.cpType] || 'CP记忆法';
+      if (isPostAnswer) {
+        titleEl.innerHTML = `<span class="text-indigo-700 font-black">${item.p}% = 1/${item.d}</span> · 记忆解析`;
+      } else {
+        titleEl.textContent = 'CP 记忆法提示（不剧透答案）';
+      }
+
+      // 如果尚未作答，隐藏直接答案，只给启发式提示
+      if (!isPostAnswer) {
+        if (item.cpType === 'swap') {
+          descEl.textContent = '提示：该数字属于三大互相转化CP组 (24, 42)、(27, 37)、(9.5, 10.5) 之一，把另一半加个小数点就是分母！';
+        } else if (item.cpType === 'mirror') {
+          descEl.textContent = '提示：该数字与对应的分母互为“数字互换CP”（如 5.3 ↔ 19，6.7 ↔ 15），回忆一下它在第1列还是第4列？';
+        } else {
+          descEl.textContent = '提示：该数字是 1/6、1/7、1/8、1/9、1/11 或其二倍推导出的核心基准分数。';
+        }
+      } else {
+        descEl.textContent = item.hint;
+      }
+
+      box.classList.remove('hidden');
+    }
+
+    // 键盘快捷键支持：1/2/3/4 或 A/B/C/D 作答，空格或回车下一题
+    document.addEventListener('keydown', (e) => {
+      // 如果速查表弹窗打开，按 ESC 关闭
+      const modal = document.getElementById('cheatsheet-modal');
+      if (!modal.classList.contains('hidden')) {
+        if (e.key === 'Escape') closeCheatSheet();
+        return;
+      }
+
+      const key = e.key.toUpperCase();
+      if (!isAnswered) {
+        if (key === '1' || key === 'A') handleAnswer(0);
+        else if (key === '2' || key === 'B') handleAnswer(1);
+        else if (key === '3' || key === 'C') handleAnswer(2);
+        else if (key === '4' || key === 'D') handleAnswer(3);
+        else if (key === 'H') toggleHint();
+      } else {
+        if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          nextQuestion();
+        }
+      }
+    });
+
+    // 重置学习进度
+    function resetProgress() {
+      state.masteredIds = [];
+      state.wrongIds = [];
+      state.totalAnswered = 0;
+      state.totalCorrect = 0;
+      state.streak = 0;
+      state.totalTimeMs = 0;
+      saveState();
+      updateStatsUI();
+      showToast('已重置所有刷题统计与掌握进度');
+      if (state.mode === 'wrong') {
+        setMode('mixed');
+      } else {
+        nextQuestion();
+      }
+    }
+
+    // ================= 速查记忆表弹窗逻辑 =================
+    function openCheatSheet() {
+      renderCheatSheet('all');
+      document.getElementById('cheatsheet-modal').classList.remove('hidden');
+    }
+
+    function closeCheatSheet() {
+      document.getElementById('cheatsheet-modal').classList.add('hidden');
+    }
+
+    function highlightCPGroup(filterType) {
+      // 更新过滤按钮样式
+      document.querySelectorAll('.cp-filter-btn').forEach(btn => {
+        if (btn.dataset.group === filterType) {
+          btn.className = 'cp-filter-btn px-2.5 py-1 rounded-lg font-semibold bg-indigo-600 text-white cursor-pointer';
+        } else {
+          btn.className = 'cp-filter-btn px-2.5 py-1 rounded-lg font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-indigo-50 cursor-pointer';
+        }
+      });
+      renderCheatSheet(filterType);
+    }
+
+    function renderCheatSheet(filterType) {
+      const container = document.getElementById('cheatsheet-grid');
+      let html = '';
+
+      // 按 5 列渲染，保持与原图一致的阅读顺序
+      for (let col = 1; col <= 5; col++) {
+        const colItems = DATA.filter(item => item.col === col);
+        html += `<div class="flex flex-col gap-2 bg-slate-50/80 p-2.5 rounded-2xl border border-slate-200/70">
+          <div class="text-center text-xs font-bold text-slate-400 pb-1 border-b border-slate-200/60">第 ${col} 列</div>`;
+
+        colItems.forEach(item => {
+          const isMastered = state.masteredIds.includes(item.id);
+          const isWrong = state.wrongIds.includes(item.id);
+
+          // 过滤高亮逻辑
+          let dimmed = false;
+          if (filterType === 'swap' && item.cpType !== 'swap') dimmed = true;
+          if (filterType === 'mirror' && item.cpType !== 'mirror') dimmed = true;
+          if (filterType === 'unmastered' && isMastered) dimmed = true;
+
+          let cardStyle = 'bg-white border-slate-200/90';
+          if (isWrong) {
+            cardStyle = 'bg-rose-50/70 border-rose-300';
+          } else if (isMastered) {
+            cardStyle = 'bg-emerald-50/50 border-emerald-300';
+          }
+
+          if (!dimmed && filterType !== 'all') {
+            cardStyle += ' ring-2 ring-indigo-500/40';
+          }
+
+          html += `
+            <div class="flex items-center justify-between px-3 py-2 rounded-xl border ${cardStyle} ${dimmed ? 'opacity-30' : 'opacity-100'} transition">
+              <span class="font-extrabold text-slate-800 text-sm sm:text-base tabular-nums">${item.p}%</span>
+              <span class="text-indigo-600 font-bold text-sm">${renderFractionHTML(item.d, 'frac-sm')}</span>
+            </div>
+          `;
+        });
+
+        html += `</div>`;
+      }
+
+      container.innerHTML = html;
+    }
+
+    // 页面启动初始化
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      updateStatsUI();
+
+      // 恢复上次选中的模式样式
+      if (state.mode === 'wrong' && state.wrongIds.length === 0) {
+        state.mode = 'mixed';
+      }
+      setMode(state.mode);
+    });
+  </script>
+</body>
+</html>
